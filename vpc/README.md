@@ -29,5 +29,29 @@ This section documents my self-study and hands-on practice of Amazon Virtual Pri
 - Region: Asia Pacific (Sydney)
 - Learning Type: Self Study / Hands-on Practice
 
+- ## Learning Progress
+
+| Topic | Status |
+|---|---|
+| VPC Fundamentals | Completed |
+| IP Addressing and CIDR | Completed |
+| Public and Private Subnets | Completed |
+| Route Tables | Completed |
+| Internet Gateway | Completed |
+| NAT Gateway | Completed |
+| Security Groups | Completed |
+| Network ACLs | Completed |
+| VPC Peering | Completed |
+| VPC Endpoints | Upcoming |
+
+## Practical Work
+- VPC configuration and exploration
+- Public and private subnet configuration
+- Route table exploration
+- Security Group and NACL rule analysis
+- VPC Peering configuration and cleanup
+
+*This documentation is continuously updated as I learn and practise AWS networking.*
+
 ---
 *This repository documents my personal learning journey and practical exercises.*
