@@ -1,40 +1,68 @@
 # AWS Cloud Practice
 
-A hands-on learning repository documenting my journey with Amazon Web Services (AWS) as part of my Cloud DevOps learning path.
+This repository documents my AWS Cloud and DevOps learning journey, including hands-on labs, practical exercises, technical notes, and troubleshooting.
 
 ## Topics Covered
 
-| No. | AWS Service | Documentation |
-|---|---|---|
-| 01 | Identity and Access Management (IAM) | [View Notes](01-iam/iam-basics.md) |
-| 02 | Elastic Compute Cloud (EC2) | [View Notes](02-ec2/ec2-basics.md) |
-| 03 | Virtual Private Cloud (VPC) | Coming soon |
-| 04 | Simple Storage Service (S3) | Coming soon |
-| 05 | Security Groups | Coming soon |
-| 06 | CloudWatch | Coming soon |
+### Compute and Identity
+- [x] EC2 – Launching and managing instances
+- [x] IAM – Identity and Access Management fundamentals
 
-## Skills Practised
+### Storage
+- [x] EBS – Elastic Block Store fundamentals
+- [x] EBS – Volume attachment, mounting and unmounting
+- [x] EBS – Snapshots and recovery
+- [x] EBS – Availability Zone limitations
 
-- AWS Identity and Access Management
-- IAM users, groups, roles, and policies
-- EC2 instance fundamentals
-- AMIs and instance types
-- Key pairs and SSH connectivity
-- EBS storage
-- Security groups and network ports
-- EC2 user data
+### Networking
+- [x] VPC – Fundamentals and CIDR
+- [x] Public and Private Subnets
+- [x] Route Tables
+- [x] Internet Gateway (IGW)
+- [x] NAT Gateway – Concepts
+- [x] Security Groups and Network ACLs
+- [x] VPC Peering – Configuration and routing
+
+### Web Hosting
+- [x] EC2 – Web hosting using Apache
+
+## Repository Structure
+
+```text
+aws-cloud-practice/
+│
+├── ebs/
+│   └── ebs-troubleshooting.md
+│
+├── vpc/
+│   ├── README.md
+│   ├── AWS_VPC_Complete_Self_Study_Notes.pdf
+│   └── practicals/
+│       └── vpc-peering.md
+│
+└── README.md
+```
+
+## Practical Documentation
+
+### VPC
+- [VPC Learning Notes](vpc/README.md)
+- [Complete AWS VPC Notes (PDF)](vpc/AWS_VPC_Complete_Self_Study_Notes.pdf)
+- [VPC Peering Hands-on Practical](vpc/practicals/vpc-peering.md)
+
+## Learning Approach
+
+- AWS Management Console practice
+- Hands-on cloud infrastructure labs
+- Linux and storage management
+- Networking and security fundamentals
+- Troubleshooting real-world scenarios
+- Interview preparation
 
 ## Learning Environment
 
-- Cloud Provider: Amazon Web Services
-- Platform: AWS Management Console
-- Operating System: Ubuntu Linux
-- Learning Approach: Concepts and hands-on practice
+- Cloud Provider: Amazon Web Services (AWS)
+- Region: Asia Pacific (Sydney) – ap-southeast-2
+- Learning Type: Self-study and hands-on practice
 
-## Purpose
-
-This repository documents my AWS learning through technical notes, practical exercises, and cloud projects. I will continue expanding it as I learn more AWS services.
-
----
-
-**Learning by doing | Cloud DevOps Journey**
+**Note:** This repository is maintained as part of my Cloud DevOps learning journey. New topics, practical exercises, and documentation will be added as I progress.
