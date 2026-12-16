@@ -1,20 +1,14 @@
-# AWS Elastic Load Balancing (ALB) and Auto Scaling Group (ASG)
+# AWS Elastic Load Balancer (ALB) and Auto Scaling Group (ASG)
 
 ## Overview
 
-This project documents hands-on practice with AWS Elastic Load Balancing and EC2 Auto Scaling.
-
-### Services Covered
-
-- **Application Load Balancer (ALB):** Distributes incoming application traffic across multiple EC2 instances.
-- **Auto Scaling Group (ASG):** Automatically maintains the required number of EC2 instances based on configured capacity and scaling policies.
-- **Launch Template:** Defines the configuration used to launch EC2 instances.
+Hands-on AWS practical covering application traffic distribution, EC2 auto scaling, health checks, and high availability.
 
 ## 1. Architecture
 
 ```mermaid
 flowchart TD
-    A[Internet / Users] --> B[Application Load Balancer]
+    A[Internet Users] --> B[Application Load Balancer]
     B --> C[Target Group]
     C --> D[EC2 Instance 1]
     C --> E[EC2 Instance 2]
@@ -26,128 +20,123 @@ flowchart TD
     H --> F
 
     I[CloudWatch Metrics] --> G
-    G --> J[Maintain Desired Capacity]
 ```
 
 ## 2. Application Load Balancer (ALB)
 
-### Concepts Learned
+### Concepts
 
-- ALB distributes incoming HTTP/HTTPS traffic across registered targets.
-- Target Groups manage the backend targets.
-- Health checks monitor the availability of registered targets.
-- Unhealthy targets stop receiving new traffic.
-- ALB DNS name is used to access the load-balanced application.
-- Cross-zone load balancing helps distribute traffic across enabled Availability Zones.
-- Sticky sessions can maintain session affinity.
-- Connection draining (deregistration delay) allows existing connections to complete during target deregistration.
+- Distributes incoming HTTP/HTTPS traffic across multiple targets.
+- Uses listeners to accept incoming connections.
+- Uses Target Groups to manage backend targets.
+- Performs health checks on registered targets.
+- Routes new requests to healthy targets.
+- Provides a DNS name to access the application.
+- Supports sticky sessions and deregistration delay.
 
-### Practical Implementation
+### Practical Steps
 
 1. Created EC2 instances.
-2. Installed and configured Apache web server.
-3. Configured different web pages on EC2 instances to identify which server handled a request.
+2. Installed Apache web server.
+3. Configured different web pages on instances.
 4. Created a Target Group.
-5. Registered EC2 instances as targets.
+5. Registered EC2 instances.
 6. Configured health check settings.
 7. Created an Application Load Balancer.
-8. Configured listener rules.
-9. Accessed the application using the ALB DNS name.
-10. Verified traffic distribution between healthy targets.
-11. Tested target health status.
+8. Configured listener and target group.
+9. Accessed the application using ALB DNS.
+10. Verified traffic distribution and target health.
 
 ## 3. Auto Scaling Group (ASG)
 
-### Concepts Learned
+### Concepts
 
-- ASG automatically manages EC2 instance capacity.
-- Launch Templates define instance launch configurations.
-- Minimum capacity defines the lowest number of instances.
-- Desired capacity defines the target number of instances.
-- Maximum capacity defines the upper limit.
-- Scaling policies adjust capacity based on demand.
-- Health checks help ASG identify unhealthy instances.
-- ASG can launch replacement instances when instances become unhealthy.
-- ASG can distribute instances across multiple Availability Zones.
+- Automatically manages EC2 instance capacity.
+- Uses Launch Templates to launch instances.
+- Maintains minimum, desired and maximum capacity.
+- Supports dynamic scaling policies.
+- Replaces unhealthy instances when configured to detect their health status.
+- Supports multiple Availability Zones.
 
-### Practical Implementation
+### Practical Steps
 
 1. Created a Launch Template using an existing EC2 instance configuration.
-2. Configured AMI, instance type, security group and other launch settings.
+2. Configured AMI and instance type.
 3. Created an Auto Scaling Group.
 4. Selected the Launch Template.
-5. Configured VPC and multiple Availability Zones.
+5. Configured VPC and Availability Zones.
 6. Configured minimum, desired and maximum capacity.
-7. Integrated the ASG with the ALB Target Group.
-8. Configured a CPU utilization-based scaling policy.
-9. Configured the scaling threshold at 90% CPU utilization.
+7. Integrated ASG with the ALB Target Group.
+8. Configured CPU utilization-based scaling.
+9. Set CPU scaling threshold to 90%.
 10. Set maximum capacity to 5 instances.
-11. Verified automatic scaling behaviour.
+11. Verified scaling configuration.
 
 ## 4. How ALB and ASG Work Together
 
 1. Users send requests to the ALB DNS name.
-2. ALB forwards requests to healthy EC2 instances in its Target Group.
-3. CloudWatch provides monitoring metrics for scaling policies.
-4. When CPU utilization crosses the configured scaling threshold, ASG can launch additional instances.
-5. New instances register with the Target Group and undergo health checks.
-6. When instances become unhealthy, ALB stops routing new traffic to them.
-7. ASG can replace unhealthy instances when its health-check configuration detects the failure.
+2. ALB distributes requests across healthy EC2 instances.
+3. CloudWatch provides CPU utilization metrics.
+4. When the configured scaling conditions are met, ASG launches additional instances.
+5. New instances register with the Target Group.
+6. ALB performs health checks before routing traffic.
+7. ASG can replace unhealthy instances based on its health-check configuration.
 
-## 5. Important Differences
+## 5. ALB vs ASG
 
 | ALB | ASG |
 |---|---|
-| Distributes incoming traffic | Manages EC2 capacity |
-| Performs target health checks | Performs instance health checks |
-| Routes traffic to healthy targets | Launches and terminates instances |
-| Uses listeners and target groups | Uses launch templates and scaling policies |
+| Distributes traffic | Manages EC2 capacity |
+| Checks target health | Monitors instance health |
+| Routes requests | Launches and terminates instances |
+| Uses listeners and Target Groups | Uses Launch Templates and scaling policies |
 
-## 6. Important Interview Questions
+## 6. Interview Questions
 
 **Q1. What is an Application Load Balancer?**
 
-An ALB distributes incoming application traffic across multiple targets, such as EC2 instances, to improve availability and scalability.
+An ALB distributes incoming application traffic across multiple targets to improve availability and scalability.
 
 **Q2. What happens when an EC2 instance becomes unhealthy?**
 
-ALB stops routing new requests to that unhealthy target. If ASG health checks are configured to use ELB health status, ASG can identify and replace the unhealthy instance.
+ALB stops routing new requests to that target. ASG can replace it if configured with ELB health checks.
 
 **Q3. What is a Target Group?**
 
-A Target Group is a collection of registered backend targets to which a load balancer forwards requests.
+A Target Group contains registered backend targets to which a load balancer forwards requests.
 
 **Q4. What is a Launch Template?**
 
-A Launch Template contains the configuration required to launch EC2 instances, including AMI, instance type, security groups and storage settings.
+A Launch Template defines the configuration used to launch EC2 instances.
 
-**Q5. What is the difference between minimum, desired and maximum capacity?**
+**Q5. Explain minimum, desired and maximum capacity.**
 
-- Minimum: Lowest number of instances ASG should maintain.
+- Minimum: Lowest capacity ASG should maintain.
 - Desired: Target number of instances.
-- Maximum: Highest number of instances ASG can launch.
+- Maximum: Highest capacity ASG can launch.
 
 **Q6. What happens when CPU utilization exceeds 90%?**
 
-When the configured scaling policy's conditions are met, ASG can launch additional instances, subject to its maximum capacity.
+If the configured scaling policy conditions are satisfied, ASG can launch additional instances, subject to maximum capacity.
 
 **Q7. What happens if an Availability Zone fails?**
 
-ASG can launch replacement capacity in another healthy enabled Availability Zone, subject to subnet and capacity availability.
+ASG can launch replacement instances in other enabled healthy Availability Zones, subject to available capacity.
 
 **Q8. Does ALB have a fixed IP address?**
 
-ALB is accessed through its DNS name. Its underlying IP addresses can change, so applications should use the DNS name.
+ALB is accessed through its DNS name. Its underlying IP addresses can change.
 
-## 7. Key Takeaways
+## 7. Key Learnings
 
-- Understood how ALB distributes application traffic.
-- Learned how Target Groups and health checks work.
-- Practiced creating a Launch Template.
-- Implemented an Auto Scaling Group.
+- Configured an Application Load Balancer.
+- Created and registered Target Groups.
+- Configured health checks.
+- Created a Launch Template.
+- Configured an Auto Scaling Group.
 - Integrated ALB with ASG.
-- Practiced CPU-based scaling.
-- Understood automatic instance replacement and high availability.
+- Practiced CPU-based scaling configuration.
+- Learned automatic instance replacement and high availability.
 
 ## Technologies Used
 
@@ -157,9 +146,8 @@ ALB is accessed through its DNS name. Its underlying IP addresses can change, so
 - Auto Scaling Groups
 - Launch Templates
 - Amazon CloudWatch
-- AWS VPC
 - Apache Web Server
 
 ---
 
-**Note:** This repository documents practical learning and experimentation with AWS services.
+**Project Type:** AWS Hands-on Practical Learning
