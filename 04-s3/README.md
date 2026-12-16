@@ -1,181 +1,119 @@
-# Amazon S3 – Hands-on Practical Exercises
+# AWS Cloud Practice
 
-## Overview
+This repository documents my AWS Cloud and DevOps learning journey through hands-on labs, practical exercises, architecture diagrams, technical notes, and troubleshooting.
 
-This section documents hands-on practical exercises performed using the AWS Management Console to understand Amazon Simple Storage Service (S3).
+I focus on understanding AWS services through practical implementation and documenting how different cloud components work together.
 
 ## Topics Covered
 
-- Static Website Hosting
-- Bucket Versioning
-- Object Recovery
-- Lifecycle Management
-- Noncurrent Version Expiration
-- Copying S3 Objects
+### 1. Compute and Identity
 
-## 1. Static Website Hosting
+- [x] Amazon EC2 – Launching and managing instances
+- [x] IAM – Identity and Access Management fundamentals
+- [x] EC2 – Apache web server setup and static web hosting
 
-### Objective
-Host a static HTML webpage using Amazon S3.
+### 2. Storage
 
-### Practical Steps
-1. Created an S3 bucket.
-2. Uploaded the HTML webpage files.
-3. Enabled static website hosting.
-4. Configured the index document.
-5. Configured the required bucket permissions for public website access.
-6. Accessed the website using the S3 website endpoint.
+- [x] Amazon EBS – Volume creation and attachment
+- [x] EBS – Mounting and unmounting volumes
+- [x] EBS – Snapshots and recovery
+- [x] EBS – Availability Zone limitations
+- [x] Amazon S3 – Bucket and object management
+- [x] S3 – Static website hosting
+- [x] S3 – Bucket versioning
+- [x] S3 – Object recovery using versioning
+- [x] S3 – Lifecycle management
+- [x] S3 – Noncurrent version expiration
+- [x] S3 – Copying objects
 
-### Key Learnings
-- S3 can host static website content.
-- The website endpoint provides access to hosted website content.
-- Public access and bucket policies must be configured appropriately.
+### 3. Networking and Security
 
-## 2. S3 Bucket Versioning
+- [x] VPC – Fundamentals and CIDR
+- [x] Public and Private Subnets
+- [x] Route Tables
+- [x] Internet Gateway (IGW)
+- [x] NAT Gateway – Concepts
+- [x] Security Groups and Network ACLs
+- [x] VPC Peering – Configuration and routing
 
-### Objective
-Understand how S3 preserves multiple versions of an object.
+### 4. Load Balancing and Auto Scaling
 
-### Practical Steps
-1. Opened the S3 bucket.
-2. Enabled bucket versioning.
-3. Uploaded an HTML file.
-4. Modified the HTML file.
-5. Uploaded the updated file using the same object key.
-6. Checked the object versions.
+- [x] Application Load Balancer (ALB)
+- [x] Target Groups and Health Checks
+- [x] Launch Templates
+- [x] Auto Scaling Groups (ASG)
+- [x] CPU Utilization-Based Scaling
+- [x] ALB and ASG Integration
+- [x] Automatic Instance Replacement
 
-### Key Learnings
-- S3 maintains multiple versions of objects when versioning is enabled.
-- Each version receives a unique Version ID.
-- The latest version becomes the current version.
-- Previous versions remain available for recovery.
+### 5. Monitoring
 
-## 3. Object Recovery Using Versioning
+- [ ] CloudWatch – Monitoring, metrics, alarms and dashboards (learning in progress)
 
-### Objective
-Recover deleted objects using S3 version history.
+## Repository Structure
 
-### Practical Steps
-1. Opened the versioned S3 bucket.
-2. Selected an object.
-3. Deleted the object.
-4. Enabled Show versions in the object list.
-5. Located the previous object version.
-6. Removed the delete marker to restore the previous version as current.
+```text
+aws-cloud-practice/
+│
+├── 01-iam/
+├── 02-ec2/
+├── 03-vpc/
+├── 04-s3/
+│   ├── README.md
+│   ├── static-website-hosting/
+│   ├── versioning-and-recovery/
+│   ├── lifecycle-management/
+│   └── copy-objects/
+│
+├── 05-security-groups/
+├── 06-cloudwatch/
+├── 07-elb-asg/
+│   └── README.md
+│
+├── ebs/
+├── ebs-practice/
+├── vpc/
+│   ├── README.md
+│   ├── AWS_VPC_Complete_Self_Study_Notes.pdf
+│   └── practicals/
+│       └── vpc-peering.md
+│
+└── README.md
+```
 
-### Key Learnings
-- In a versioning-enabled bucket, deleting an object normally creates a delete marker.
-- Previous versions remain stored.
-- Removing the delete marker can make the previous version accessible again.
-- Permanently deleting a specific version is different from creating a delete marker.
+## Practical Documentation
 
-## 4. S3 Lifecycle Management
+### Amazon S3
+- [S3 Hands-on Practical Exercises](04-s3/README.md)
 
-### Objective
-Understand automated object lifecycle management.
+### Elastic Load Balancing and Auto Scaling
+- [ALB and ASG Hands-on Practical](07-elb-asg/README.md)
 
-### Practical Steps
-1. Opened the S3 bucket.
-2. Navigated to Management.
-3. Created a lifecycle rule.
-4. Configured the rule scope.
-5. Configured the required expiration or transition action.
-6. Reviewed and saved the lifecycle rule.
+### VPC and Networking
+- [VPC Learning Notes](vpc/README.md)
+- [Complete AWS VPC Notes (PDF)](vpc/AWS_VPC_Complete_Self_Study_Notes.pdf)
+- [VPC Peering Hands-on Practical](vpc/practicals/vpc-peering.md)
 
-### Key Learnings
-- Lifecycle rules automate object management.
-- Objects can transition to supported storage classes.
-- Objects can expire automatically based on configured rules.
-- Lifecycle configurations can help manage storage costs.
+### Elastic Block Store
+- [EBS Troubleshooting](ebs/ebs-troubleshooting.md)
 
-## 5. Noncurrent Version Lifecycle Management
+## Learning Approach
 
-### Objective
-Automatically manage older versions of objects.
+- AWS Management Console hands-on practice
+- Cloud infrastructure deployment
+- Linux and storage management
+- Networking and security fundamentals
+- Load balancing and auto scaling
+- Monitoring and troubleshooting
+- Architecture diagrams and technical documentation
+- AWS and Cloud DevOps interview preparation
 
-### Practical Steps
-1. Opened the bucket Management section.
-2. Created or edited a lifecycle rule.
-3. Enabled noncurrent version expiration.
-4. Configured the number of days before expiration.
-5. Saved the lifecycle rule.
+## Learning Environment
 
-### Key Learnings
-- Noncurrent versions are older versions of an object.
-- Noncurrent version expiration can automatically remove older versions.
-- Current and noncurrent version lifecycle actions are different.
-- Lifecycle rules can help control storage costs in versioned buckets.
-
-## 6. Copying S3 Objects
-
-### Objective
-Understand how to copy objects within Amazon S3.
-
-### Practical Steps
-1. Opened the source S3 bucket.
-2. Selected an object.
-3. Chose the Copy action.
-4. Selected the destination bucket or folder.
-5. Completed the copy operation.
-6. Verified the copied object at the destination.
-
-### Key Learnings
-- S3 supports copying objects between buckets and locations.
-- Source and destination permissions are important.
-- Object metadata and encryption settings may need consideration during copying.
-
-## 7. Important Interview Questions
-
-**Q1. What is Amazon S3?**
-
-Amazon S3 is an object storage service used to store and retrieve data.
-
-**Q2. What is S3 Versioning?**
-
-Versioning maintains multiple versions of an object in the same bucket.
-
-**Q3. What happens when you delete an object in a versioning-enabled bucket?**
-
-S3 normally creates a delete marker instead of permanently deleting previous versions.
-
-**Q4. How can you recover a deleted S3 object?**
-
-You can remove the delete marker to make the previous version current again.
-
-**Q5. What is an S3 Lifecycle Rule?**
-
-A lifecycle rule automates object transitions and expiration based on configured conditions.
-
-**Q6. What is a noncurrent version?**
-
-A noncurrent version is an older version of an object that is no longer the latest version.
-
-**Q7. What is the difference between current and noncurrent version expiration?**
-
-Current version expiration manages the current object, while noncurrent version expiration manages older versions.
-
-**Q8. Can S3 host a static website?**
-
-Yes. S3 supports static website hosting for HTML, CSS, JavaScript and other static content.
-
-**Q9. What is a Delete Marker?**
-
-A delete marker is a special marker created when an object is deleted in a versioning-enabled bucket. It makes the object appear deleted in normal object listings.
-
-**Q10. What is the difference between S3 and EBS?**
-
-S3 is object storage accessed through APIs, while EBS provides block storage volumes for EC2 instances.
-
-## Technologies Used
-
-- Amazon S3
-- AWS Management Console
-- S3 Bucket Versioning
-- S3 Lifecycle Management
-- Static Website Hosting
+- **Cloud Provider:** Amazon Web Services (AWS)
+- **Region:** Asia Pacific (Sydney) – ap-southeast-2
+- **Tools:** AWS Management Console, Linux, Git and GitHub
 
 ---
 
-**Learning Type:** Hands-on AWS Management Console Practicals
-
-**Project:** AWS Cloud Practice
+**Note:** This repository is continuously updated with new AWS services, practical exercises, technical documentation, and cloud infrastructure projects as I progress in my Cloud DevOps learning journey.
