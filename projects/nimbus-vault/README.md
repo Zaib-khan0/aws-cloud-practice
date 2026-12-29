@@ -73,6 +73,8 @@ the demo application.
 | Communication | Fetch API |
 | Browser Access | CORS |
 
+Note: The S3 bucket used for this demonstration was deleted after project completion to avoid unnecessary AWS resource costs. The bucket policy and CORS configuration are retained for learning, documentation and future recreation.
+
 ## S3 Operations
 
 | Operation | HTTP Method |
