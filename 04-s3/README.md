@@ -1,119 +1,115 @@
-# AWS Cloud Practice
+# Amazon S3 – AWS Cloud Practice
 
-This repository documents my AWS Cloud and DevOps learning journey through hands-on labs, practical exercises, architecture diagrams, technical notes, and troubleshooting.
+## Overview
 
-I focus on understanding AWS services through practical implementation and documenting how different cloud components work together.
+Amazon Simple Storage Service (Amazon S3) is an object storage service provided by AWS. It allows users to store, retrieve and manage data in the cloud.
 
-## Topics Covered
+This directory contains my Amazon S3 learning notes and hands-on practical exercises completed as part of my AWS Cloud learning journey.
 
-### 1. Compute and Identity
+## AWS Service
 
-- [x] Amazon EC2 – Launching and managing instances
-- [x] IAM – Identity and Access Management fundamentals
-- [x] EC2 – Apache web server setup and static web hosting
+**Amazon S3 (Simple Storage Service)**
 
-### 2. Storage
+## Key Concepts Learned
 
-- [x] Amazon EBS – Volume creation and attachment
-- [x] EBS – Mounting and unmounting volumes
-- [x] EBS – Snapshots and recovery
-- [x] EBS – Availability Zone limitations
-- [x] Amazon S3 – Bucket and object management
-- [x] S3 – Static website hosting
-- [x] S3 – Bucket versioning
-- [x] S3 – Object recovery using versioning
-- [x] S3 – Lifecycle management
-- [x] S3 – Noncurrent version expiration
-- [x] S3 – Copying objects
+- Object Storage
+- Buckets and Objects
+- Bucket Names and AWS Regions
+- Object Keys
+- Storage Classes
+- Bucket Policies
+- IAM Permissions for S3
+- Block Public Access
+- Versioning
+- Lifecycle Management
+- Static Website Hosting
+- S3 Object URLs
+- Bucket Permissions
+- S3 Security Best Practices
 
-### 3. Networking and Security
+## Hands-on Practical Exercises
 
-- [x] VPC – Fundamentals and CIDR
-- [x] Public and Private Subnets
-- [x] Route Tables
-- [x] Internet Gateway (IGW)
-- [x] NAT Gateway – Concepts
-- [x] Security Groups and Network ACLs
-- [x] VPC Peering – Configuration and routing
+### 1. Bucket Creation and Object Management
 
-### 4. Load Balancing and Auto Scaling
+- Created an S3 bucket.
+- Uploaded files and folders.
+- Explored bucket structure and object properties.
+- Practiced downloading and deleting objects.
 
-- [x] Application Load Balancer (ALB)
-- [x] Target Groups and Health Checks
-- [x] Launch Templates
-- [x] Auto Scaling Groups (ASG)
-- [x] CPU Utilization-Based Scaling
-- [x] ALB and ASG Integration
-- [x] Automatic Instance Replacement
+### 2. Static Website Hosting
 
-### 5. Monitoring
+- Created a static website using HTML and CSS.
+- Uploaded website files to an S3 bucket.
+- Configured static website hosting.
+- Configured bucket permissions for website access.
+- Accessed the website through the S3 website endpoint.
 
-- [ ] CloudWatch – Monitoring, metrics, alarms and dashboards (learning in progress)
+### 3. Bucket Policy Configuration
 
-## Repository Structure
+- Created and modified S3 bucket policies.
+- Explored JSON-based access permissions.
+- Practiced granting public read access for static website hosting.
+- Understood the relationship between bucket policies and Block Public Access settings.
 
-```text
-aws-cloud-practice/
-│
-├── 01-iam/
-├── 02-ec2/
-├── 03-vpc/
-├── 04-s3/
-│   ├── README.md
-│   ├── static-website-hosting/
-│   ├── versioning-and-recovery/
-│   ├── lifecycle-management/
-│   └── copy-objects/
-│
-├── 05-security-groups/
-├── 06-cloudwatch/
-├── 07-elb-asg/
-│   └── README.md
-│
-├── ebs/
-├── ebs-practice/
-├── vpc/
-│   ├── README.md
-│   ├── AWS_VPC_Complete_Self_Study_Notes.pdf
-│   └── practicals/
-│       └── vpc-peering.md
-│
-└── README.md
-```
+### 4. Versioning
 
-## Practical Documentation
+- Enabled bucket versioning.
+- Uploaded multiple versions of the same object.
+- Explored object version history.
+- Practiced restoring previous object versions.
+- Understood how versioning helps recover accidentally overwritten or deleted objects.
 
-### Amazon S3
-- [S3 Hands-on Practical Exercises](04-s3/README.md)
+### 5. Lifecycle Management
 
-### Elastic Load Balancing and Auto Scaling
-- [ALB and ASG Hands-on Practical](07-elb-asg/README.md)
+- Explored S3 Lifecycle Rules.
+- Configured lifecycle rules for noncurrent object versions.
+- Practiced automatic object version management.
+- Understood how lifecycle policies help manage storage costs.
 
-### VPC and Networking
-- [VPC Learning Notes](vpc/README.md)
-- [Complete AWS VPC Notes (PDF)](vpc/AWS_VPC_Complete_Self_Study_Notes.pdf)
-- [VPC Peering Hands-on Practical](vpc/practicals/vpc-peering.md)
+## Important S3 Features
 
-### Elastic Block Store
-- [EBS Troubleshooting](ebs/ebs-troubleshooting.md)
+| Feature | Purpose |
+|---|---|
+| Buckets | Containers for storing objects |
+| Objects | Files stored in S3 |
+| Bucket Policies | Resource-based access control |
+| Versioning | Maintains multiple object versions |
+| Lifecycle Rules | Automates object transitions and expiration |
+| Storage Classes | Different storage cost and access options |
+| Static Website Hosting | Hosts static websites |
+| Block Public Access | Helps prevent unintended public access |
 
-## Learning Approach
+## AWS Region
 
-- AWS Management Console hands-on practice
-- Cloud infrastructure deployment
-- Linux and storage management
-- Networking and security fundamentals
-- Load balancing and auto scaling
-- Monitoring and troubleshooting
-- Architecture diagrams and technical documentation
-- AWS and Cloud DevOps interview preparation
+| Configuration | Value |
+|---|---|
+| AWS Region | ap-southeast-2 |
+| Region Name | Asia Pacific (Sydney) |
+| Service | Amazon S3 |
 
-## Learning Environment
+## Learning Outcomes
 
-- **Cloud Provider:** Amazon Web Services (AWS)
-- **Region:** Asia Pacific (Sydney) – ap-southeast-2
-- **Tools:** AWS Management Console, Linux, Git and GitHub
+After completing these practical exercises, I gained an understanding of:
 
----
+- How cloud object storage works.
+- How to create and manage S3 buckets.
+- How to upload and retrieve objects.
+- How bucket policies control resource access.
+- How to host static websites using S3.
+- How versioning protects against accidental changes.
+- How lifecycle rules automate storage management.
+- How to manage S3 resources through the AWS Management Console.
 
-**Note:** This repository is continuously updated with new AWS services, practical exercises, technical documentation, and cloud infrastructure projects as I progress in my Cloud DevOps learning journey.
+## Security Best Practices
+
+- Keep Block Public Access enabled unless public access is specifically required.
+- Follow the principle of least privilege.
+- Avoid unrestricted public write and delete permissions.
+- Enable versioning when object recovery is important.
+- Use appropriate encryption settings.
+- Monitor storage usage and lifecycle configurations.
+
+
+**Completed – Amazon S3 theory and hands-on practical learning.**
+
+AWS Region: ap-southeast-2 (Sydney)
