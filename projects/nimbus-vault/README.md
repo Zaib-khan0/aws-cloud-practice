@@ -1,44 +1,84 @@
-# Nimbus Vault – AWS S3 Cloud Storage Application
+# Nimbus Vault – AWS Scalable Cloud Storage Application
 
 ## Project Overview
 
-Nimbus Vault is a simple browser-based cloud storage
-application built using HTML, CSS, JavaScript and
-Amazon S3.
+Nimbus Vault is a browser-based cloud storage application built using HTML, CSS, JavaScript and Amazon Web Services (AWS).
 
-The application allows users to upload, view, search,
-download and delete files stored in an Amazon S3 bucket.
+The application allows users to upload, view, search, download and delete files stored in an Amazon S3 bucket.
 
-The frontend communicates directly with Amazon S3
-using the Fetch API.
+The frontend is hosted on Amazon EC2 instances using Apache. An Application Load Balancer distributes incoming application traffic across registered EC2 instances, while an Auto Scaling Group manages EC2 instance capacity.
+
+The frontend communicates directly with Amazon S3 using the JavaScript Fetch API for file operations.
 
 ## Architecture
 
-User Browser
-     |
-     | HTML, CSS and JavaScript
-     |
-     | HTTPS Requests (Fetch API)
-     |
-     v
-Amazon S3 Bucket
-     |
-     +---- Upload Objects (PUT)
-     +---- List Objects (GET)
-     +---- Download Objects (GET)
-     +---- Delete Objects (DELETE)
+```text
+                    Users
+                      |
+                      |
+                HTTP / HTTPS
+                      |
+                      v
+          Application Load Balancer
+                      |
+                      |
+                Target Group
+                      |
+                      v
+             Auto Scaling Group
+                      |
+              +-------+-------+
+              |               |
+              v               v
+          EC2 Instance    EC2 Instance
+          Apache          Apache
+          Frontend        Frontend
+              |               |
+              +-------+-------+
+                      |
+                      |
+              Application Frontend
+                      |
+                      | HTTPS Requests
+                      | (JavaScript Fetch API)
+                      |
+                      v
+                 Amazon S3
+                      |
+          +-----------+-----------+
+          |           |           |
+        Upload      List       Download
+         PUT         GET          GET
+                      |
+                   Delete
+                   DELETE
+```
 
-S3 CORS configuration allows browser-based
-cross-origin requests.
+### Architecture Components
 
-S3 Bucket Policy defines the permissions for
-the demo application.
+- **Users:** Access the cloud storage application through a web browser.
+- **Application Load Balancer:** Distributes incoming traffic across healthy registered EC2 instances.
+- **Target Group:** Registers EC2 instances and performs health checks.
+- **Auto Scaling Group:** Maintains desired EC2 capacity and adjusts the number of instances according to configured scaling policies.
+- **Amazon EC2:** Hosts the frontend application.
+- **Apache:** Serves the HTML, CSS and JavaScript files.
+- **Amazon S3:** Stores and manages uploaded files.
+- **S3 Bucket Policy:** Defines permissions for accessing bucket resources.
+- **S3 CORS Configuration:** Allows browser-based cross-origin communication with S3.
 
 ## AWS Services Used
 
-- Amazon S3
-- S3 Bucket Policy
-- S3 CORS Configuration
+| AWS Service | Purpose |
+|---|---|
+| Amazon EC2 | Hosts the frontend application |
+| Apache | Web server for frontend hosting |
+| Application Load Balancer | Distributes incoming traffic |
+| Auto Scaling Group | Manages EC2 instance capacity |
+| Launch Template | Defines EC2 launch configuration |
+| Target Group | Registers EC2 instances for load balancing |
+| Amazon S3 | Cloud object storage |
+| S3 Bucket Policy | Manages bucket access permissions |
+| S3 CORS | Enables cross-origin browser requests |
 
 ## Technologies Used
 
@@ -47,10 +87,14 @@ the demo application.
 - JavaScript
 - Fetch API
 - Amazon S3 REST API
+- Apache HTTP Server
+- AWS EC2
+- AWS Elastic Load Balancing
+- AWS Auto Scaling
 
 ## Application Features
 
-1. Simple demo login
+1. Simple demo login interface
 2. Upload multiple files
 3. Drag-and-drop file upload
 4. List stored files
@@ -66,14 +110,50 @@ the demo application.
 
 | Setting | Value |
 |---|---|
-| Service | Amazon S3 |
+| Storage Service | Amazon S3 |
 | Bucket | googledrive12345 |
-| Region | ap-southeast-2 |
-| Storage | Object Storage |
-| Communication | Fetch API |
-| Browser Access | CORS |
+| AWS Region | ap-southeast-2 |
+| Compute Service | Amazon EC2 |
+| Web Server | Apache |
+| Load Balancer | Application Load Balancer |
+| Scaling Service | Auto Scaling Group |
+| Storage Type | Object Storage |
+| Frontend Communication | Fetch API |
+| Browser Access | S3 CORS |
 
-Note: The S3 bucket used for this demonstration was deleted after project completion to avoid unnecessary AWS resource costs. The bucket policy and CORS configuration are retained for learning, documentation and future recreation.
+**Note:** The S3 bucket used for this demonstration was deleted after project completion to avoid unnecessary AWS resource costs. The bucket policy and CORS configuration are retained for learning, documentation and future recreation.
+
+## Infrastructure Configuration
+
+### 1. Amazon EC2
+
+- Launched EC2 instances to host the frontend.
+- Installed and configured Apache.
+- Deployed HTML, CSS and JavaScript application files.
+- Configured the instances to serve the web application.
+
+### 2. Application Load Balancer
+
+- Created an Application Load Balancer.
+- Configured listeners and target groups.
+- Registered EC2 instances through the Auto Scaling Group.
+- Configured health checks to monitor target availability.
+- Used the ALB DNS name to access the application.
+
+### 3. Auto Scaling Group
+
+- Created an EC2 Launch Template.
+- Configured an Auto Scaling Group using the Launch Template.
+- Configured minimum, maximum and desired instance capacity.
+- Integrated the Auto Scaling Group with the Application Load Balancer.
+- Practiced automatic EC2 instance management and scaling.
+
+### 4. Amazon S3
+
+- Configured an S3 bucket for file storage.
+- Created bucket policies to control access.
+- Configured CORS for browser-based requests.
+- Integrated frontend file operations with S3.
 
 ## S3 Operations
 
@@ -84,42 +164,62 @@ Note: The S3 bucket used for this demonstration was deleted after project comple
 | Download Object | GET |
 | Delete Object | DELETE |
 
-## Deployment
+## Application Workflow
 
-1. Create an S3 bucket.
-2. Configure the bucket permissions.
-3. Configure CORS.
-4. Update the bucket name and region
-   in index.html.
-5. Open the application in a browser.
-6. Log in and test the file operations.
+1. Users access Nimbus Vault through the Application Load Balancer DNS name.
+2. The ALB forwards incoming requests to healthy EC2 instances.
+3. EC2 instances serve the frontend application through Apache.
+4. Users interact with the application through their browser.
+5. JavaScript sends HTTP requests directly to Amazon S3.
+6. S3 processes file upload, listing, download and deletion operations.
+7. The Auto Scaling Group manages EC2 instance capacity according to its configuration.
 
-## Learning Outcomes
+## Deployment Workflow
 
-- Understanding Amazon S3 object storage.
-- Working with S3 bucket policies.
-- Understanding CORS.
-- Connecting a frontend application to AWS.
-- Performing S3 operations using HTTP requests.
-- Understanding browser-to-cloud communication.
-- Troubleshooting access and CORS errors.
+1. Create and configure an Amazon S3 bucket.
+2. Configure the S3 bucket policy and CORS.
+3. Update the bucket name and AWS region in `index.html`.
+4. Launch an EC2 instance and install Apache.
+5. Deploy the frontend application on EC2.
+6. Create an EC2 Launch Template.
+7. Configure an Auto Scaling Group.
+8. Create a Target Group and Application Load Balancer.
+9. Associate the Target Group with the Auto Scaling Group.
+10. Access the application using the ALB DNS name.
+11. Test frontend functionality and S3 file operations.
 
-## Security Note
+## Security Considerations
 
 This is an educational demonstration project.
 
-The demo uses public S3 object permissions
-for direct browser access. Public write and
-delete permissions are unsafe for production.
+The demo uses public S3 object permissions for direct browser access. Public write and delete permissions are unsafe for production environments.
 
-The frontend login is not authentication
-for AWS resources.
+The frontend login is only a demonstration interface and does not provide actual authentication or authorization for AWS resources.
 
-Production applications should use
-authenticated access and restricted permissions,
-for example through Amazon Cognito and
-pre-signed S3 URLs.
+Production applications should implement:
+
+- AWS IAM least-privilege permissions.
+- Amazon Cognito or another authentication mechanism.
+- Pre-signed S3 URLs for controlled file operations.
+- HTTPS for secure application access.
+- Restricted security group rules.
+- Private S3 buckets and appropriate access controls.
+
+## Learning Outcomes
+
+- Understanding AWS cloud application architecture.
+- Deploying frontend applications on Amazon EC2.
+- Installing and configuring Apache.
+- Configuring Application Load Balancers.
+- Managing EC2 instances using Auto Scaling Groups.
+- Working with Launch Templates and Target Groups.
+- Understanding load balancing and health checks.
+- Integrating frontend applications with Amazon S3.
+- Configuring S3 bucket policies and CORS.
+- Performing S3 operations using HTTP requests.
+- Understanding browser-to-cloud communication.
+- Troubleshooting AWS access and connectivity issues.
 
 ## Project Status
 
-Completed – AWS S3 hands-on project.
+**Completed – AWS Cloud Storage Application with EC2, ALB, Auto Scaling and S3 integration.**
