@@ -74,7 +74,7 @@ The focus is on understanding AWS services, implementing cloud infrastructure, p
 
 ### Storage
 
-- [S3 Learning and Practical Notes](s3/README.md)
+- [S3 Learning and Practical Notes](04-s3/README.md)
 - [EBS Troubleshooting](ebs/ebs-troubleshooting.md)
 
 ### Load Balancing and Auto Scaling
@@ -94,7 +94,7 @@ The focus is on understanding AWS services, implementing cloud infrastructure, p
 
 ### Practical Projects
 
-- **Nimbus Vault:** AWS S3-based cloud storage application with EC2 hosting, Apache, Application Load Balancer and Auto Scaling integration.
+**Nimbus Vault:** An AWS S3-based cloud storage application with EC2 hosting, Apache, Application Load Balancer and Auto Scaling integration.
 
 ## Learning Approach
 
