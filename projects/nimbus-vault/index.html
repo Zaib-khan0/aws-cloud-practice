@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nimbus Vault</title>
+<style>
+:root{--bg:#07131c;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--text:#e8f4f2;--muted:#8fa9a6;--teal:#2dd4bf;--amber:#f5a524;--red:#f87171;--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#0f3b44 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3d2a07 0,transparent 55%),var(--bg);color:var(--text);min-height:100vh}
+.hidden{display:none !important}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:10px 16px;background:var(--teal);color:#042028;font-weight:600;transition:transform .15s,opacity .15s}
+button:hover{transform:translateY(-1px)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.danger{background:var(--red);color:#2a0606}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+input[type=text],input[type=password],input[type=search]{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text);outline:none}
+input:focus{border-color:var(--teal)}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;backdrop-filter:blur(12px);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.3rem;letter-spacing:.3px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--amber));display:grid;place-items:center;color:#07131c;font-size:1.2rem}
+.login-card h1{margin:24px 0 6px;font-size:1.5rem}
+.sub{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:.8rem;color:var(--muted)}
+.err{color:var(--red);font-size:.85rem;min-height:1.2em;margin-top:6px}
+.login-card button{width:100%;margin-top:8px}
+.note{font-size:.75rem;color:var(--muted);margin-top:16px;text-align:center}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:rgba(7,19,28,.75);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search{flex:1;max-width:480px;min-width:180px}
+.actions{display:flex;gap:8px}
+.main{max-width:1200px;margin:0 auto;padding:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stat span{display:block;color:var(--muted);font-size:.8rem;margin-bottom:6px}
+.stat strong{font-size:1.5rem;word-break:break-all}
+.drop{border:2px dashed rgba(45,212,191,.35);border-radius:var(--radius);padding:26px;text-align:center;background:rgba(45,212,191,.04);margin-bottom:22px;transition:.2s}
+.drop.over{border-color:var(--amber);background:rgba(245,165,36,.08);transform:scale(1.01)}
+.drop p{color:var(--muted);margin:10px 0 16px}
+.status{margin-top:10px;font-size:.9rem;min-height:1.2em;color:var(--muted)}
+.section-title{margin:26px 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;font-size:.78rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.recent-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.file{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.file:hover{border-color:rgba(45,212,191,.5);transform:translateY(-2px)}
+.ficon{width:44px;height:44px;border-radius:12px;background:rgba(245,165,36,.15);color:var(--amber);display:grid;place-items:center;font-weight:700;font-size:.75rem}
+.fname{font-weight:600;word-break:break-all}
+.fmeta{font-size:.8rem;color:var(--muted)}
+.factions{display:flex;gap:8px;margin-top:auto}
+.factions button{flex:1;padding:8px 10px;font-size:.85rem}
+.empty{color:var(--muted);padding:30px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0d2a33;border:1px solid var(--teal);padding:12px 18px;border-radius:14px;max-width:90%;z-index:20;font-size:.9rem}
+.toast.bad{border-color:var(--red)}
+@media (max-width:600px){header{padding:12px}.main{padding:14px}.search{max-width:none;order:3;width:100%}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login">
+  <div class="login-card">
+    <div class="brand"><div class="logo">☁</div>Nimbus Vault</div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your cloud drive</p>
+    <form id="loginForm" autocomplete="on">
+      <div class="field">
+        <label for="user">Username</label>
+        <input type="text" id="user" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="pass">Password</label>
+        <input type="password" id="pass" autocomplete="current-password" required>
+      </div>
+      <button type="submit">Sign in</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+    <p class="note">Demo login only. This is not real security.</p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand"><div class="logo">☁</div>Nimbus Vault</div>
+    <input type="search" id="search" class="search" placeholder="Search files by name…">
+    <div class="actions">
+      <button class="ghost" id="refresh">Refresh</button>
+      <button class="ghost" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="stats">
+      <div class="stat"><span>Files</span><strong id="count">0</strong></div>
+      <div class="stat"><span>Total size</span><strong id="size">0 B</strong></div>
+      <div class="stat"><span>Bucket</span><strong style="font-size:1rem">googledrive12345</strong></div>
+    </div>
+
+    <div class="drop" id="drop">
+      <div class="brand" style="justify-content:center">Drop files here</div>
+      <p>or choose files from your device (multiple supported)</p>
+      <button id="pick">Choose files</button>
+      <input type="file" id="fileInput" multiple class="hidden">
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="section-title">Recent files</div>
+    <div class="grid recent-grid" id="recentGrid"></div>
+
+    <div class="section-title">All files</div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="empty">No files found. Upload something to get started.</div>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const CONFIG = {
+  bucket: 'googledrive12345',
+  region: 'ap-southeast-2',
+  user: 'admin',
+  pass: 'CloudDrive@123'
+};
+const BASE = `https://${CONFIG.bucket}.s3.${CONFIG.region}.amazonaws.com/`;
+
+let files = [];
+let query = '';
+
+const $ = id => document.getElementById(id);
+
+function fmtSize(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), 3);
+  return (bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0) + ' ' + units[i];
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function encKey(key) {
+  return key.split('/').map(encodeURIComponent).join('/');
+}
+
+function extOf(key) {
+  return key.includes('.') ? key.split('.').pop().slice(0, 4).toUpperCase() : 'FILE';
+}
+
+function setStatus(text, bad = false) {
+  const s = $('status');
+  s.textContent = text;
+  s.style.color = bad ? 'var(--red)' : 'var(--muted)';
+}
+
+function toast(msg, bad = false) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (bad ? ' bad' : '');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.add('hidden'), 4000);
+}
+
+function explain(status) {
+  if (status === 403) return 'Access denied (403). Check the bucket policy and Block Public Access settings.';
+  if (status === 404) return 'Bucket or file not found (404). Check the bucket name.';
+  if (status === 301 || status === 400) return 'Wrong region or bad request. Check the bucket region is ap-southeast-2.';
+  return `Request failed (HTTP ${status}).`;
+}
+
+function errorMessage(e) {
+  if (e instanceof TypeError) {
+    return 'Network or CORS error: the browser blocked the request. Check the bucket CORS configuration and your internet connection.';
+  }
+  return e.message;
+}
+
+/* LOGIN */
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('user').value.trim() === CONFIG.user && $('pass').value === CONFIG.pass) {
+    $('loginErr').textContent = '';
+    $('pass').value = '';
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    refresh();
+  } else {
+    $('loginErr').textContent = 'Invalid username or password.';
+  }
+});
+
+$('logout').addEventListener('click', () => {
+  files = [];
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+});
+
+/* S3: LIST (ListObjectsV2, handles pagination) */
+async function listAll() {
+  let all = [];
+  let token = null;
+  do {
+    const url = BASE + '?list-type=2' + (token ? '&continuation-token=' + encodeURIComponent(token) : '');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(explain(res.status));
+    const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
+    xml.querySelectorAll('Contents').forEach(c => {
+      all.push({
+        key: c.querySelector('Key').textContent,
+        size: Number(c.querySelector('Size').textContent),
+        modified: new Date(c.querySelector('LastModified').textContent)
+      });
+    });
+    const next = xml.querySelector('NextContinuationToken');
+    token = next ? next.textContent : null;
+  } while (token);
+  return all;
+}
+
+async function refresh() {
+  setStatus('Loading files…');
+  try {
+    files = await listAll();
+    setStatus('');
+  } catch (e) {
+    files = [];
+    setStatus(errorMessage(e), true);
+  }
+  render();
+}
+
+/* RENDER */
+function render() {
+  const q = query.trim().toLowerCase();
+  const filtered = files
+    .filter(f => f.key.toLowerCase().includes(q))
+    .sort((a, b) => b.modified - a.modified);
+  const recent = [...files].sort((a, b) => b.modified - a.modified).slice(0, 4);
+
+  $('count').textContent = files.length;
+  $('size').textContent = fmtSize(files.reduce((sum, f) => sum + f.size, 0));
+
+  fillGrid($('recentGrid'), recent);
+  fillGrid($('grid'), filtered);
+  $('empty').classList.toggle('hidden', filtered.length > 0);
+}
+
+function fillGrid(container, items) {
+  container.replaceChildren(...items.map(makeCard));
+}
+
+function makeCard(f) {
+  const card = document.createElement('div');
+  card.className = 'file';
+
+  const icon = document.createElement('div');
+  icon.className = 'ficon';
+  icon.textContent = extOf(f.key);
+
+  const name = document.createElement('div');
+  name.className = 'fname';
+  name.textContent = f.key;
+
+  const meta = document.createElement('div');
+  meta.className = 'fmeta';
+  meta.textContent = `${fmtSize(f.size)} · ${fmtDate(f.modified)}`;
+
+  const actions = document.createElement('div');
+  actions.className = 'factions';
+
+  const dl = document.createElement('button');
+  dl.className = 'ghost';
+  dl.textContent = 'Download';
+  dl.addEventListener('click', () => download(f));
+
+  const del = document.createElement('button');
+  del.className = 'danger';
+  del.textContent = 'Delete';
+  del.addEventListener('click', () => removeFile(f));
+
+  actions.append(dl, del);
+  card.append(icon, name, meta, actions);
+  return card;
+}
+
+/* S3: DOWNLOAD (GET as Blob) */
+async function download(f) {
+  toast('Downloading ' + f.key + '…');
+  try {
+    const res = await fetch(BASE + encKey(f.key));
+    if (!res.ok) throw new Error(explain(res.status));
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = f.key.split('/').pop();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Downloaded ' + f.key);
+  } catch (e) {
+    toast('Download failed: ' + errorMessage(e), true);
+  }
+}
+
+/* S3: DELETE */
+async function removeFile(f) {
+  if (!confirm(`Delete "${f.key}"? This cannot be undone.`)) return;
+  try {
+    const res = await fetch(BASE + encKey(f.key), { method: 'DELETE' });
+    if (!res.ok && res.status !== 204) throw new Error(explain(res.status));
+    toast('Deleted ' + f.key);
+    await refresh();
+  } catch (e) {
+    toast('Delete failed: ' + errorMessage(e), true);
+  }
+}
+
+/* S3: UPLOAD (PUT) */
+async function uploadFiles(list) {
+  if (!list.length) return;
+  let ok = 0;
+  for (const file of list) {
+    setStatus(`Uploading ${file.name}…`);
+    try {
+      const res = await fetch(BASE + encKey(file.name), {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file
+      });
+      if (!res.ok) throw new Error(explain(res.status));
+      ok++;
+    } catch (e) {
+      toast(`Upload failed for ${file.name}: ` + errorMessage(e), true);
+    }
+  }
+  toast(`Uploaded ${ok} of ${list.length} file(s).`, ok === 0);
+  await refresh();
+}
+
+/* EVENTS */
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(type =>
+  drop.addEventListener(type, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(type =>
+  drop.addEventListener(type, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => uploadFiles([...e.dataTransfer.files]));
+
+$('pick').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', e => {
+  uploadFiles([...e.target.files]);
+  e.target.value = '';
+});
+$('search').addEventListener('input', e => { query = e.target.value; render(); });
+$('refresh').addEventListener('click', refresh);
+</script>
+</body>
+</html>
